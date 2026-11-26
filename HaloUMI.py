@@ -53,6 +53,7 @@ def HaloUMI_main(folder_name, file):
     
     image_path = os.path.join(folder_name, file)
     short_file_name = os.path.basename(image_path)[:-4]
+    print(short_file_name)
     grey_image, resized_image = preprocess_image(image_path, scale=0.1)
 
     plates = find_plates(resized_image, scale=0.1)
@@ -160,12 +161,12 @@ def HaloUMI_main(folder_name, file):
                         lawn_ring_polygon = np.array(lawn_ring_vertices, dtype=np.int32)
                         deadzone_ring_polygon = np.array(deadzone_ring_vertices, dtype=np.int32)
 
-                        cv.drawContours(rgb_plate, [lawn_ring_polygon], -1, cherry_rgb, 5)
+                        # cv.drawContours(rgb_plate, [lawn_ring_polygon], -1, cherry_rgb, 5)
                         # cv.drawContours(rgb_plate, [deadzone_ring_polygon], -1, honeydew_rgb, 5)
                         # cv.circle(rgb_plate, (plate_radius,plate_radius), int((4/5)*plate_radius), blueberry_rgb, 5)
-                        plt.imshow(rgb_plate)
+                        # plt.imshow(rgb_plate)
                         # plt.savefig("12_toxin_analysis.svg")
-                        plt.show()
+                        # plt.show()
                         
 
                         outer_rings = np.array(lawn_ring_vertices, dtype=np.int32)
@@ -339,7 +340,7 @@ def HaloUMI_main(folder_name, file):
 
 
             epsilon_slider = Slider(epsilon_ax, 'Epsilon', 2, 5, valinit=3, valstep=0.5, color = '#96aafa')
-            min_area_slider = Slider(min_area_ax, 'Min Area', 0.0005, 0.020, valinit=0.001, valstep=0.0005, color = '#64d2be')
+            min_area_slider = Slider(min_area_ax, 'Min Area', 0.0005, 0.020, valinit=0.005, valstep=0.0005, color = '#64d2be')
             max_area_slider = Slider(max_area_ax, 'Max Area', 0.020, 0.100, valinit=0.050, valstep=0.001, color = '#a03c6e')
             ratio_slider = Slider(ratio_ax, 'Ratio Tolerance', 1.0, 1.5, valinit=5/4, valstep=0.025, color = '#7846c8')
             thresh_slider = Slider(thresh_ax, 'Threshold', grey_peak, white_peak, valinit=between_peaks, valstep=2, color = '#f04650')

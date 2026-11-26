@@ -23,19 +23,29 @@ plt.rcParams['font.sans-serif'] = 'Verdana'
 plt.rcParams["savefig.bbox"] = "tight"
 plt.rcParams["savefig.pad_inches"] = 0
 plt.rcParams["savefig.dpi"] = 600
-plt.rcParams['font.size'] = 36
+plt.rcParams['font.size'] = 45
+plt.rcParams['xtick.major.size'] = 20
+plt.rcParams['xtick.major.width'] = 4
+plt.rcParams['xtick.minor.size'] = 10
+plt.rcParams['xtick.minor.width'] = 2
+plt.rcParams['ytick.major.size'] = 20
+plt.rcParams['ytick.major.width'] = 4
+plt.rcParams['ytick.minor.size'] = 10
+plt.rcParams['ytick.minor.width'] = 2
 
 count = 0
 
 #log_lc, log2_σ_vis, log2_σ_vis
-x_axis = "log_tc"
+x_axis = "log2_σ_vis"
 
 #r, r^2, r^2_corr
-y_axis = "r"
+y_axis = "r^2_corr"
 
 filetype = "both"
 
-tox_or_conc = "tox"
+tox_or_conc = "conc"
+
+labels = "yes"
 
 for sheet_name in workbook_file.sheet_names:
     
@@ -76,37 +86,46 @@ for sheet_name in workbook_file.sheet_names:
                             y_stdev = np.std(spot_df[y_axis])
 
                             color = colours[count][c] if tox_or_conc == "conc" else colours[c][count]
+                            marker_type = marker_types[c] if tox_or_conc == "conc" else marker_types[count]
                             if spot == "s1":
                                 plt.scatter(
                                     spot_df[x_axis],
                                     spot_df[y_axis],
                                     color=color,
-                                    alpha=0.03)
+                                    alpha=0.01,
+                                    marker=marker_type,
+                                    s=15**2)
                                 
                                 plt.errorbar(x=x_average,
                                             y=y_average,
                                             yerr=y_stdev,
                                             color=color,
                                             alpha=1,
-                                            marker=marker_types[c],
-                                            markersize=9,
+                                            marker=marker_type,
+                                            markersize=15,
+                                            markeredgecolor='black',
+                                            linewidth=3,
+                                            capsize=10,
                                             label=change)                            
                             else:
                                 plt.scatter(
                                     spot_df[x_axis],
                                     spot_df[y_axis],
                                     color=color,
-                                    alpha=0.03)
+                                    alpha=0.01,
+                                    marker=marker_type,
+                                    s=15**2)
                             
                                 plt.errorbar(x=x_average,
                                             y=y_average,
                                             yerr=y_stdev,
                                             color=color,
                                             alpha=1,
-                                            marker=marker_types[c],
-                                            markersize=9)
-
-
+                                            marker=marker_type,
+                                            markersize=15,
+                                            markeredgecolor='black',
+                                            capsize=10,
+                                            linewidth=3)
                         
                             if not (np.isnan(x_average) or np.isnan(y_average)):
                         
@@ -124,21 +143,25 @@ for sheet_name in workbook_file.sheet_names:
                                 deg=1)
             
             xseq = np.linspace(min(x_axis_averages), max(x_axis_averages), num=100)
-            plt.plot(xseq, c+(k*xseq), color="k", linestyle="--")
+            plt.plot(xseq, c+(k*xseq), color="k", linestyle="--", linewidth=5)
+            ax = plt.gca()
+            
             if x_axis == "log_lc":
-                plt.xlabel(r'$\log_2$(Lawn OD)')
+
+                plt.xlabel(r'$\log_2$(Lawn OD)', labelpad=20)
 
             elif x_axis == "log_tc":
-                plt.xlabel(r'$\log_2$(Lawn OD)', fontsize=36)
+                if labels == "yes":
+                    plt.xlabel(r'$\log_2$(Toxin OD)', labelpad=20)
+                else:
+                    ax.axes.get_xaxis().set_visible(False)
                 
-
             else:
-                plt.xlabel(r'$\log_2(\sigma_{\mathrm{vis}})$')
+                plt.xlabel(r'$\log_2(\sigma_{\mathrm{vis}})$', labelpad=20)
 
-            if y_axis == "r":
-                ax = plt.gca()
-
-                ax.set_ylabel("Halo Distance", rotation=270, labelpad=15, va="bottom")
+            if y_axis == "r" and x_axis == "log_tc":
+   
+                ax.set_ylabel("Halo Distance", rotation=270, labelpad=50, va="bottom")
                 ax.yaxis.set_label_position("right")
 
                 ax.yaxis.tick_right()
@@ -146,8 +169,21 @@ for sheet_name in workbook_file.sheet_names:
                 # ax.set_ylabel("Halo Distance")
                 # leg = plt.legend(loc='upper right') if tox_or_conc == "conc" else plt.legend(loc='upper left')
                 plt.ylim(42.5,107.5)
+
+            elif y_axis == "r":
+                plt.xticks(np.arange(-6, -3, 1))
+                if labels == "yes":
+                    plt.ylabel("Halo Distance", labelpad=20)
+                else:
+                    ax.axes.get_yaxis().set_visible(False)
+
+                plt.ylim(42.5,107.5)           
+            
             else:
-                plt.ylabel("Halo Distance Squared")
+                if labels == "yes":
+                    plt.ylabel("Halo Distance Squared", labelpad=20)
+                else:
+                    ax.axes.get_yaxis().set_visible(False)
                 # leg = plt.legend(loc='lower right')
 
                 plt.ylim(2000, 11500)
@@ -174,13 +210,16 @@ for sheet_name in workbook_file.sheet_names:
             fig_key = "corrected"
 
         naming = "l" if tox_or_conc == "tox" else "t"
+        labels_naming = "labelled" if labels == "yes" else "unlabelled"
+
+        longname = f"{naming}{count+1}_{fig_key}_{labels_naming}"
 
         if filetype == "both":
-            plt.savefig(f"{naming}{count+1}_{fig_key}.svg")
-            plt.savefig(f"{naming}{count+1}_{fig_key}.png")
+            plt.savefig(longname + ".svg")
+            plt.savefig(longname + ".png")
 
         else:
-            plt.savefig(f"{naming}{count+1}_{fig_key}.{filetype}")
+            plt.savefig(f"{longname}.{filetype}")
 
         plt.close()
         count += 1
